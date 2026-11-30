@@ -11,11 +11,12 @@ import { CountUpDirective } from '../components/count-up.directive';
 import { RevealDirective } from '../components/reveal.directive';
 import { DemographyComponent } from './demography.component';
 import { FooterComponent } from '../layout/footer.component';
+import { MigrationComponent } from './migration.component';
 
 /** პროექტის გვერდი: საკუთარი ზედა ნაწილით (სათაური, ტექსტი, ფოტო) და სექციებით */
 @Component({
   selector: 'app-project-page',
-  imports: [RouterLink, PhotoComponent, HeroSliderComponent, IconComponent, CountUpDirective, RevealDirective, DemographyComponent, FooterComponent],
+  imports: [RouterLink, PhotoComponent, HeroSliderComponent, IconComponent, CountUpDirective, RevealDirective, DemographyComponent, MigrationComponent, FooterComponent],
   templateUrl: './project.page.html',
   styleUrl: './project.page.scss',
 })
@@ -39,6 +40,12 @@ export class ProjectPage {
   readonly next = computed(() => {
     const all = this.store.projects();
     return all.length > 1 ? all[(this.index() + 1) % all.length] : undefined;
+  });
+
+  readonly surveyTotal = computed(() => (this.project()?.survey ?? []).reduce((a, r) => a + r.georgia + r.back + r.stay, 0));
+  readonly surveyAbroad = computed(() => {
+    const s = this.project()?.survey ?? [], t = this.surveyTotal();
+    return t ? Math.round((s.reduce((a, r) => a + r.back + r.stay, 0) / t) * 100) : 0;
   });
 
   scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }

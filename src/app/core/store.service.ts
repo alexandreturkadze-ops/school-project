@@ -164,7 +164,7 @@ export class StoreService {
   duplicateProject(id: string): Project | undefined {
     const src = this.project(id);
     if (!src) return;
-    const copy: Project = { ...structuredClone(src), id: this.uid(), kind: 'custom', title: src.title + ' (ასლი)' };
+    const copy: Project = { ...structuredClone(src), id: this.uid(), kind: src.kind === 'demography' ? 'custom' : src.kind, title: src.title + ' (ასლი)' };
     copy.sections = copy.sections.map(s => ({ ...s, id: this.uid() }));
     this.patch(s => s.projects.splice(s.projects.findIndex(p => p.id === id) + 1, 0, copy));
     return copy;

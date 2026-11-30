@@ -7,6 +7,7 @@ import {
   ExternalLink, LayoutGrid, Layers, Check, TriangleAlert, ChevronUp, House, Hash, Sparkles, KeyRound,
   IdCard, CalendarDays, Building2, Mountain,
   Sun, Moon, Monitor, Undo2, Redo2, Copy, FileSpreadsheet, Filter, ArrowUpToLine, Palette, EyeOff, Info, Clock, HardDrive, LayoutDashboard, ChevronRight, Pause, Play,
+  HeartPulse, Briefcase, ShieldAlert, Landmark, TrendingDown, TrendingUp, Plane, Repeat, ClipboardList, Quote, Brain, Stethoscope,
 } from 'lucide';
 
 export const ICONS = {
@@ -22,6 +23,8 @@ export const ICONS = {
   building: Building2, mountain: Mountain,
   sun: Sun, moon: Moon, monitor: Monitor, undo: Undo2, redo: Redo2, copy: Copy, sheet: FileSpreadsheet, filter: Filter,
   top: ArrowUpToLine, palette: Palette, 'eye-off': EyeOff, info: Info, clock: Clock, drive: HardDrive, dashboard: LayoutDashboard, 'chevron-right': ChevronRight, pause: Pause, play: Play,
+  heart: HeartPulse, briefcase: Briefcase, shield: ShieldAlert, landmark: Landmark, 'trend-down': TrendingDown, 'trend-up': TrendingUp,
+  plane: Plane, repeat: Repeat, clipboard: ClipboardList, quote: Quote, brain: Brain, stethoscope: Stethoscope,
 } as const;
 
 export type IconName = keyof typeof ICONS;

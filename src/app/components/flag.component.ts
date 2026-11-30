@@ -12,7 +12,7 @@ const CODES: Record<string, string> = {
   // ქვეყანა
   'საქართველო': 'ge', 'თურქეთი': 'tr', 'რუსეთი': 'ru', 'ინდოეთი': 'in', 'გერმანია': 'de', 'ირანი': 'ir', 'ფერეიდანი': 'ir',
   'უკრაინა': 'ua', 'პოლონეთი': 'pl', 'საფრანგეთი': 'fr', 'სომხეთი': 'am', 'ყაზახეთი': 'kz', 'აზერბაიჯანი': 'az',
-  'ინგლისი': 'gb', 'დიდი ბრიტანეთი': 'gb',
+  'ინგლისი': 'gb', 'დიდი ბრიტანეთი': 'gb', 'ბულგარეთი': 'bg', 'ლატვია': 'lv', 'სირია': 'sy',
   // საქართველოს კუთხეები
   'იმერეთი': 'ge', 'კახეთი': 'ge', 'ქართლი': 'ge', 'სამეგრელო': 'ge', 'რაჭა': 'ge', 'გურია': 'ge', 'სვანეთი': 'ge',
   'მთიანეთი': 'ge', 'აჭარა': 'ge', 'სამცხე-ჯავახეთი': 'ge', 'თუშეთი': 'ge', 'ლეჩხუმი': 'ge', 'მოხევე': 'ge', 'ლაზეთი': 'tr',
@@ -60,6 +60,12 @@ export const flagCode = (name: string) => CODES[name?.trim()] ?? '';
         <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.4"/>
           <path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/></svg>
       }
+      @case ('bg') { <svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966E"/><rect y="13.33" width="30" height="6.67" fill="#D62612"/></svg> }
+      @case ('lv') { <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#9E3039"/><rect y="8" width="30" height="4" fill="#fff"/></svg> }
+      @case ('sy') {
+        <svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#007A3D"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#000"/>
+          @for (x of [9, 15, 21]; track x) { <polygon [attr.points]="star(x, 10, 1.7)" fill="#CE1126"/> }</svg>
+      }
       @default { <span class="unknown"><app-icon name="globe" [size]="12" /></span> }
     }`,
   styles: [`
@@ -73,4 +79,11 @@ export class FlagComponent {
   readonly name = input('');
   readonly code = computed(() => flagCode(this.name()));
   readonly crosses = [[6.5, 4], [23.5, 4], [6.5, 16], [23.5, 16]];
+  /** ხუთქიმიანი ვარსკვლავის წერტილები */
+  star(cx: number, cy: number, r: number) {
+    return Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r;
+      return `${(cx + rr * Math.cos(a)).toFixed(2)},${(cy + rr * Math.sin(a)).toFixed(2)}`;
+    }).join(' ');
+  }
 }

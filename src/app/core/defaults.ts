@@ -1,4 +1,5 @@
 import { STUDENTS, Student } from '../data/students';
+import { SurveyRow, migrationProject } from './migration';
 
 export interface StatPair { label: string; value: string; }
 export interface CustomSection {
@@ -10,13 +11,17 @@ export interface CustomSection {
 }
 export interface Project {
   id: string;
-  kind: 'demography' | 'custom';
+  kind: 'demography' | 'custom' | 'migration';
   title: string;
   eyebrow: string;
   subtitle: string;
   hero: string;
   accent: string;
   sections: CustomSection[];
+  /** მხოლოდ კვლევის პროექტისთვის (kind: 'migration') */
+  survey?: SurveyRow[];
+  blocks?: Record<string, string>;
+  images?: Record<string, string>;
 }
 export interface SectionText { title: string; desc: string; }
 export interface FooterHeads { projects: string; links: string; info: string; }
@@ -37,6 +42,8 @@ export interface SiteState {
   adminCodeHash: string;
   /** დამალული სექციები (s1…s15) */
   hidden: string[];
+  /** რომელი ჩაშენებული პროექტები უკვე დაემატა (წაშლის შემდეგ თავიდან რომ არ გაჩნდეს) */
+  seeded: string[];
   projects: Project[];
   texts: Record<string, SectionText>;
   photos: Record<string, string>;
@@ -122,6 +129,7 @@ export function defaultState(): SiteState {
     brandColor: '#E8384F',
     adminCodeHash: DEFAULT_ADMIN_HASH,
     hidden: [],
+    seeded: ['migration'],
     texts: structuredClone(DEFAULT_TEXTS),
     photos: { ...DEFAULT_PHOTOS },
     heroSlides: ['tbilisi', 'vake', 'svaneti', 'kakheti', 'samegrelo'].map(k => DEFAULT_PHOTOS[k]),
@@ -134,6 +142,7 @@ export function defaultState(): SiteState {
         subtitle: 'ვინ სწავლობს ჩვენს სკოლაში და სად ცხოვრობს? მოსწავლეების ასაკი, სქესი, კლასები, სახელები, კუთხეები, უბნები, ენა და ეროვნება ერთ გვერდზე, მარტივ დიაგრამებში.',
         hero: '', accent: '#E8384F', sections: [],
       },
+      migrationProject(),
     ],
   };
 }
@@ -151,6 +160,12 @@ export function migrate(raw: any): SiteState {
     raw = { ...raw, version: 3, students: d.students, texts: { ...raw.texts, s8: d.texts['s8'] } };
   }
   if (raw?.version !== 3 || !Array.isArray(raw.projects)) return d;
+  // ახალი ჩაშენებული პროექტი („ახალგაზრდობა და მიგრაცია“) ძველ მონაცემებს ერთხელ ემატება
+  const seeded: string[] = raw.seeded ?? [];
+  if (!seeded.includes('migration')) {
+    if (!raw.projects.some((p: Project) => p.id === 'migration')) raw.projects = [...raw.projects, migrationProject()];
+    raw = { ...raw, seeded: [...seeded, 'migration'] };
+  }
   // ძველი აღწერა, როცა გვარები არ ჩანდა
   if (raw.texts?.s8?.desc?.includes('გვარები არ იწერება')) {
     raw = { ...raw, texts: { ...raw.texts, s8: d.texts['s8'] } };

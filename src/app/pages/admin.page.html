@@ -94,6 +94,50 @@
             </div>
           </div>
 
+          @if (p.kind === 'migration') {
+            <h3 class="sub">კვლევის მონაცემები <span class="count">{{ surveyTotal(p) }} მოსწავლე</span></h3>
+            <p class="hint">შეცვალე რიცხვები და დიაგრამები მაშინვე განახლდება.</p>
+            <div class="table-wrap">
+              <table class="survey-edit">
+                <thead><tr><th>კლასი</th>@for (o of surveyOpts; track o.key) { <th><i class="sw" [style.background]="o.color"></i>{{ o.label }}</th> }<th>სულ</th><th></th></tr></thead>
+                <tbody>
+                  @for (r of p.survey ?? []; track $index; let i = $index) {
+                    <tr>
+                      <td><input class="w-xs" [value]="r.cls" (change)="setSurvey(p.id, i, 'cls', $any($event.target).value)" aria-label="კლასი" /></td>
+                      @for (o of surveyOpts; track o.key) {
+                        <td><input type="number" min="0" class="w-sm" [value]="r[o.key]" (change)="setSurvey(p.id, i, o.key, $any($event.target).value)" [attr.aria-label]="o.label" /></td>
+                      }
+                      <td><b>{{ r.georgia + r.back + r.stay }}</b></td>
+                      <td><button class="btn sm icon danger" (click)="removeSurveyRow(p.id, i)" aria-label="სტრიქონის წაშლა"><app-icon name="trash" [size]="15" /></button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <button class="btn sm add-row" (click)="addSurveyRow(p.id)"><app-icon name="plus" [size]="15" /> კლასის დამატება</button>
+
+            <h3 class="sub">ტექსტები</h3>
+            <div class="form-grid">
+              @for (k of blockKeys; track k) {
+                <div class="field" [class.full]="!k.endsWith('_title') && k !== 'authors'">
+                  <label [for]="'bk-' + k">{{ blockLabels[k] }}</label>
+                  @if (k.endsWith('_title') || k === 'authors') {
+                    <input [id]="'bk-' + k" [value]="p.blocks?.[k] ?? ''" (input)="setBlock(p.id, k, $any($event.target).value)" />
+                  } @else {
+                    <textarea [id]="'bk-' + k" [rows]="k === 'research_q' ? 5 : 3" [value]="p.blocks?.[k] ?? ''" (input)="setBlock(p.id, k, $any($event.target).value)"></textarea>
+                  }
+                </div>
+              }
+            </div>
+
+            <h3 class="sub">ფოტოები</h3>
+            <div class="photo-list">
+              @for (k of imageKeys; track k) {
+                <app-image-field [value]="p.images?.[k] ?? ''" (valueChange)="setImage(p.id, k, $event)" [label]="imageLabels[k]" />
+              }
+            </div>
+          }
+
           <h3 class="sub">სექციები <span class="count">{{ p.sections.length }}</span></h3>
           @if (p.kind === 'demography') { <p class="hint">ეს სექციები გამოჩნდება 14 სტატისტიკური სექციის შემდეგ.</p> }
           <div class="sections">
@@ -145,7 +189,7 @@
             @for (p of store.projects(); track p.id; let i = $index; let last = $last) {
               <div class="proj">
                 <span class="proj-color" [style.background]="p.accent"></span>
-                <div class="proj-text"><small>{{ p.eyebrow }}</small><b>{{ p.title }}</b><span>{{ p.kind === 'demography' ? 'სტატისტიკა + ' : '' }}{{ p.sections.length }} სექცია</span></div>
+                <div class="proj-text"><small>{{ p.eyebrow }}</small><b>{{ p.title }}</b><span>{{ p.kind === 'demography' ? 'სტატისტიკა + ' : p.kind === 'migration' ? 'კვლევა + ' : '' }}{{ p.sections.length }} სექცია</span></div>
                 <div class="proj-tools">
                   <button class="btn sm icon" [disabled]="i === 0" (click)="store.moveProject(p.id, -1)" aria-label="ზემოთ"><app-icon name="chevron-up" [size]="15" /></button>
                   <button class="btn sm icon" [disabled]="last" (click)="store.moveProject(p.id, 1)" aria-label="ქვემოთ"><app-icon name="chevron-down" [size]="15" /></button>

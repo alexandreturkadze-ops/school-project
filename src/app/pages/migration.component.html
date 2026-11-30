@@ -1,0 +1,214 @@
+<!-- სექციების ნავიგაცია -->
+<nav class="subnav" aria-label="სექციები">
+  <div class="subnav-inner">
+    <div class="chips">
+      @for (n of nav; track n.id) {
+        <button [id]="'nav-' + n.id" [class.on]="active() === n.id" [style.--sc]="hue(n.id)" (click)="go(n.id)"><b>{{ n.n }}</b>{{ n.t }}</button>
+      }
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ავტორები -->
+  <div class="authors">
+    <span class="a-label"><app-icon name="users" [size]="16" /> ავტორები</span>
+    @for (a of authors(); track a) { <span class="a-chip"><i>{{ a.charAt(0) }}</i>{{ a }}</span> }
+  </div>
+
+  <!-- 1. დემოგრაფია -->
+  <section class="section" id="m1" [style.--sc]="hue('m1')">
+    <div class="sec-head"><span class="num">01</span><div><h2>{{ b()['demography_title'] }}</h2><p>მოსახლეობის მეცნიერება</p></div></div>
+    <div class="split-2">
+      <div class="stack">
+        <div class="card lead-card"><p class="lead-text">{{ b()['demography_text1'] }}</p></div>
+        <div class="card def">
+          <span class="def-tag"><app-icon name="book" [size]="14" /> განმარტება</span>
+          <p>{{ b()['demography_text2'] }}</p>
+        </div>
+      </div>
+      <div class="illus" [style.--c]="hue('m1')"><app-photo class="contain" [src]="img()['globe']" alt="დედამიწა და მოსახლეობა" fallback="transparent" /></div>
+    </div>
+    <figure class="card figure mt">
+      <div class="fig-img"><app-photo class="contain" [src]="img()['population']" alt="მსოფლიოს მოსახლეობა ბოლო 12 000 წლის განმავლობაში" fallback="var(--soft)" /></div>
+      <figcaption><app-icon name="trend-up" [size]="16" /> მსოფლიოს მოსახლეობა ბოლო 12 000 წლის განმავლობაში. წყარო: Our World in Data</figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. მიგრაცია -->
+  <section class="section" id="m2" [style.--sc]="hue('m2')" reveal>
+    <div class="sec-head"><span class="num">02</span><div><h2>{{ b()['migration_title'] }}</h2><p>სამი მთავარი ცნება</p></div></div>
+    <div class="terms">
+      <div class="term" style="--c:#7950F2"><span class="t-icon"><app-icon name="repeat" [size]="22" /></span><h3>მიგრაცია</h3><p>{{ b()['migration_def'] }}</p></div>
+      <div class="term" style="--c:#E8384F"><span class="t-icon"><app-icon name="plane" [size]="22" /></span><h3>ემიგრაცია</h3><p>{{ b()['emigration'] }}</p><span class="t-effect down"><app-icon name="trend-down" [size]="15" /> მოსახლეობა მცირდება</span></div>
+      <div class="term" style="--c:#12B886"><span class="t-icon"><app-icon name="home" [size]="22" /></span><h3>იმიგრაცია</h3><p>{{ b()['immigration'] }}</p><span class="t-effect up"><app-icon name="trend-up" [size]="15" /> მოსახლეობა იზრდება</span></div>
+    </div>
+    <div class="split-2 mt">
+      <div class="card photo-card"><app-photo class="zoom" [src]="img()['map']" alt="მიგრაციის ნაკადები მსოფლიოს რუკაზე" fallback="var(--soft)" /></div>
+      <div class="card callout" [style.--c]="hue('m2')">
+        <app-icon name="warn" [size]="24" />
+        <h3>რატომ არის ეს მნიშვნელოვანი?</h3>
+        <p>{{ b()['migration_effect'] }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. სხვა მიზეზები -->
+  <section class="section" id="m3" [style.--sc]="hue('m3')" reveal>
+    <div class="sec-head"><span class="num">03</span><div><h2>{{ b()['factors_title'] }}</h2><p>რა ცვლის მოსახლეობას მიგრაციის გარდა</p></div></div>
+    <div class="factors">
+      @for (f of factors; track f.label; let i = $index) {
+        <div class="factor" [style.--c]="'var(--c' + ((i % 6) + 1) + ')'"><app-icon [name]="f.icon" [size]="20" /><span>{{ f.label }}</span></div>
+      }
+    </div>
+    <div class="split-2 mt">
+      <div class="stack">
+        <div class="card"><p class="lead-text sm">{{ b()['factors_text'] }}</p></div>
+        <div class="card callout" [style.--c]="'#E8384F'">
+          <app-icon name="trend-down" [size]="24" />
+          <h3>დეპოპულაცია</h3>
+          <p>{{ b()['depopulation'] }}</p>
+        </div>
+      </div>
+      <div class="card photo-card tall"><app-photo [src]="img()['urban']" alt="ურბანიზაცია" fallback="var(--soft)" /></div>
+    </div>
+  </section>
+
+  <!-- 4. ემიგრაციის მიზეზები -->
+  <section class="section" id="m4" [style.--sc]="hue('m4')" reveal>
+    <div class="sec-head"><span class="num">04</span><div><h2>{{ b()['causes_title'] }}</h2><p>{{ b()['causes_text1'] }}</p></div></div>
+    <div class="causes">
+      @for (c of causes; track c.label) {
+        <div class="cause" [style.--c]="c.color"><span class="t-icon"><app-icon [name]="c.icon" [size]="24" /></span><b>{{ c.label }}</b></div>
+      }
+    </div>
+    <div class="split-2 mt">
+      <figure class="card figure">
+        <div class="fig-img"><app-photo class="contain" [src]="img()['unemployment']" alt="უმუშევრობის დონე, 2015" fallback="var(--soft)" /></div>
+        <figcaption><app-icon name="bar" [size]="16" /> უმუშევრობის დონე ადგილობრივ და უცხოეთში დაბადებულ მოსახლეობაში, 2015</figcaption>
+      </figure>
+      <div class="card story-card">
+        <div class="illus small" [style.--c]="hue('m4')"><app-photo class="contain" [src]="img()['students']" alt="მოსწავლეები" fallback="transparent" /></div>
+        <p>{{ b()['causes_text2'] }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. მაგალითები -->
+  <section class="section" id="m5" [style.--sc]="hue('m5')" reveal>
+    <div class="sec-head"><span class="num">05</span><div><h2>{{ b()['examples_title'] }}</h2><p>სამი ქვეყნის მაგალითი</p></div></div>
+    <div class="examples">
+      <article class="example" style="--c:#E8384F">
+        <div class="ex-head"><app-flag name="საქართველო" /><h3>საქართველო</h3><span class="year">1990-იანები</span></div>
+        <p>{{ b()['ex_georgia'] }}</p>
+      </article>
+      <article class="example" style="--c:#12B886">
+        <div class="ex-head"><span class="flags"><app-flag name="ბულგარეთი" /><app-flag name="ლატვია" /></span><h3>ბულგარეთი და ლატვია</h3><span class="year">ევროკავშირის შემდეგ</span></div>
+        <p>{{ b()['ex_bulgaria'] }}</p>
+      </article>
+      <article class="example" style="--c:#7950F2">
+        <div class="ex-head"><app-flag name="სირია" /><h3>სირია</h3><span class="year">2011</span></div>
+        <p>{{ b()['ex_syria'] }}</p>
+      </article>
+    </div>
+    <div class="card photo-card wide mt"><app-photo class="zoom" [src]="img()['collage']" alt="ემიგრაციის მაგალითები: საქართველო, ბულგარეთი, სირია" fallback="var(--soft)" /></div>
+  </section>
+
+  <!-- 6. კვლევა -->
+  <section class="section" id="m6" [style.--sc]="hue('m6')" reveal>
+    <div class="sec-head"><span class="num">06</span><div><h2>{{ b()['research_title'] }}</h2><p>ჩვენი სკოლის კვლევა</p></div></div>
+    <div class="research">
+      <div class="r-photo">
+        <app-photo class="zoom" [src]="img()['school']" alt="სკოლის მოსწავლეები" fallback="var(--soft)" />
+        <div class="r-badges">
+          <div><b>{{ sum().total }}</b><span>გამოკითხული მოსწავლე</span></div>
+          <div><b>{{ rows().length }}</b><span>კლასი ({{ first()?.cls }}–{{ last()?.cls }})</span></div>
+        </div>
+      </div>
+      <div class="card r-list">
+        <img class="books" [src]="img()['books']" alt="" (error)="$any($event.target).remove()" />
+        <h3><app-icon name="clipboard" [size]="18" /> რას შევისწავლეთ</h3>
+        <ol>
+          @for (q of questions(); track q; let i = $index) { <li><span>{{ i + 1 }}</span>{{ q }}</li> }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. შედეგები -->
+  <section class="section" id="m7" [style.--sc]="hue('m7')" reveal>
+    <div class="sec-head"><span class="num">07</span><div><h2>{{ b()['results_title'] }}</h2><p>{{ b()['results_q'] }}</p></div></div>
+
+    <div class="kpis">
+      <div class="kpi-tile" style="--k:#0B1426"><app-icon name="users" [size]="20" /><b [countUp]="sum().total"></b><span>გამოკითხული მოსწავლე</span></div>
+      <div class="kpi-tile" style="--k:#7950F2"><app-icon name="plane" [size]="20" /><b>{{ pct(sum().abroad, sum().total) | number:'1.0-0' }}%</b><span>სურს საზღვარგარეთ სწავლა ({{ sum().abroad }})</span></div>
+      <div class="kpi-tile" [style.--k]="opts[1].color"><app-icon name="repeat" [size]="20" /><b>{{ pct(sum().back, sum().total) | number:'1.0-0' }}%</b><span>წავა და დაბრუნდება ({{ sum().back }})</span></div>
+      <div class="kpi-tile" [style.--k]="opts[2].color"><app-icon name="globe" [size]="20" /><b>{{ pct(sum().stay, sum().total) | number:'1.0-0' }}%</b><span>არ აპირებს დაბრუნებას ({{ sum().stay }})</span></div>
+    </div>
+
+    <div class="grid g-2 mt">
+      <div class="card">
+        <h3><app-icon name="pie" [size]="18" /> საერთო სურათი</h3>
+        <div class="donut-center"><app-chart [config]="cTotal()" [height]="260" label="საერთო დიაგრამა" /><div class="dc-label"><b>{{ sum().total }}</b><span>მოსწავლე</span></div></div>
+        <ul class="opt-list">
+          @for (o of opts; track o.key) {
+            <li [style.--c]="o.color">
+              <span class="o-icon"><app-icon [name]="o.icon" [size]="16" /></span>
+              <span class="o-text"><b>{{ o.label }}</b><i class="o-bar"><i [style.width.%]="pct(val(o.key, sum()), sum().total)"></i></i></span>
+              <span class="o-num"><b>{{ val(o.key, sum()) }}</b><small>{{ pct(val(o.key, sum()), sum().total) | number:'1.0-0' }}%</small></span>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="card">
+        <h3><app-icon name="layout" [size]="18" /> კლასების მიხედვით</h3>
+        <div class="seg-picker" role="group" aria-label="კლასის არჩევა">
+          @for (r of rows(); track r.cls) { <button [class.on]="r.cls === pickedRow()?.cls" (click)="picked.set(r.cls)">{{ r.cls }}</button> }
+        </div>
+        @if (pickedRow(); as r) {
+          <div class="donut-center"><app-chart [config]="cPicked()" [height]="220" label="კლასის დიაგრამა" /><div class="dc-label"><b>{{ r.cls }}</b><span>{{ r.total }} მოსწავლე</span></div></div>
+          <div class="class-nums">
+            @for (o of opts; track o.key) {
+              <div [style.--c]="o.color"><b>{{ val(o.key, r) }}</b><span>{{ o.short }}</span><small>{{ pct(val(o.key, r), r.total) | number:'1.0-0' }}%</small></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="grid g-2 mt">
+      <div class="card"><h3><app-icon name="bar" [size]="18" /> არჩევანი კლასების მიხედვით (%)</h3><app-chart [config]="cByClass()" [height]="300" label="არჩევანი კლასების მიხედვით" /></div>
+      <div class="card"><h3><app-icon name="trend-up" [size]="18" /> როგორ იცვლება {{ first()?.cls }}-დან {{ last()?.cls }}-მდე</h3><app-chart [config]="cTrend()" [height]="300" label="ცვლილება კლასების მიხედვით" /></div>
+    </div>
+
+    <div class="card mt">
+      <h3><app-icon name="grid" [size]="18" /> ყველა რიცხვი</h3>
+      <div class="scroll-x">
+        <table class="survey">
+          <thead><tr><th>კლასი</th>@for (o of opts; track o.key) { <th><i class="sw" [style.background]="o.color"></i>{{ o.short }}</th> }<th>სულ</th></tr></thead>
+          <tbody>
+            @for (r of rows(); track r.cls) {
+              <tr><td><b>{{ r.cls }}</b></td>@for (o of opts; track o.key) { <td>{{ val(o.key, r) }} <small>{{ pct(val(o.key, r), r.total) | number:'1.0-0' }}%</small></td> }<td><b>{{ r.total }}</b></td></tr>
+            }
+          </tbody>
+          <tfoot><tr><td>სულ</td>@for (o of opts; track o.key) { <td>{{ val(o.key, sum()) }} <small>{{ pct(val(o.key, sum()), sum().total) | number:'1.0-0' }}%</small></td> }<td>{{ sum().total }}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. დასკვნა -->
+  <section class="section" id="m8" [style.--sc]="hue('m8')" reveal>
+    <div class="sec-head"><span class="num">08</span><div><h2>{{ b()['conclusion_title'] }}</h2><p>რას გვეუბნება კვლევა</p></div></div>
+    <div class="conclusions">
+      @for (c of conclusions(); track c.title; let i = $index) {
+        <article class="concl" [style.--c]="c.color">
+          <span class="c-n">{{ i + 1 }}</span>
+          <span class="t-icon"><app-icon [name]="c.icon" [size]="22" /></span>
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.text }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</main>

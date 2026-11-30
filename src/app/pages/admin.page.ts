@@ -9,6 +9,7 @@ import { computeStats } from '../core/stats';
 import { IconComponent } from '../components/icon.component';
 import { ImageFieldComponent } from '../components/image-field.component';
 import { IconName } from '../core/icons';
+import { MIGRATION_BLOCK_LABELS, MIGRATION_IMAGE_LABELS, SURVEY_OPTIONS } from '../core/migration';
 import { DatePipe, DecimalPipe } from '@angular/common';
 
 type Tab = 'overview' | 'projects' | 'texts' | 'brand' | 'students' | 'photos' | 'settings';
@@ -71,6 +72,25 @@ export class AdminPage {
     if (this.editId()) this.closeEdit();
   }
   setP<K extends keyof Project>(id: string, key: K, value: Project[K]) { this.store.updateProject(id, p => (p[key] = value)); }
+
+  // ---------- კვლევის პროექტი ----------
+  readonly surveyOpts = SURVEY_OPTIONS;
+  readonly blockKeys = Object.keys(MIGRATION_BLOCK_LABELS);
+  readonly blockLabels = MIGRATION_BLOCK_LABELS;
+  readonly imageKeys = Object.keys(MIGRATION_IMAGE_LABELS);
+  readonly imageLabels = MIGRATION_IMAGE_LABELS;
+  surveyTotal(p: Project) { return (p.survey ?? []).reduce((a, r) => a + r.georgia + r.back + r.stay, 0); }
+  setSurvey(pid: string, i: number, key: 'cls' | 'georgia' | 'back' | 'stay', value: string) {
+    this.store.updateProject(pid, p => {
+      const r = p.survey?.[i];
+      if (!r) return;
+      if (key === 'cls') r.cls = value.trim(); else r[key] = Math.max(0, Math.round(Number(value) || 0));
+    });
+  }
+  addSurveyRow(pid: string) { this.store.updateProject(pid, p => (p.survey = [...(p.survey ?? []), { cls: 'ახალი', georgia: 0, back: 0, stay: 0 }])); }
+  removeSurveyRow(pid: string, i: number) { this.store.updateProject(pid, p => p.survey?.splice(i, 1)); }
+  setBlock(pid: string, key: string, value: string) { this.store.updateProject(pid, p => (p.blocks = { ...(p.blocks ?? {}), [key]: value })); }
+  setImage(pid: string, key: string, value: string) { this.store.updateProject(pid, p => (p.images = { ...(p.images ?? {}), [key]: value })); }
 
   // ---------- სექციები ----------
   setS(pid: string, sid: string, key: 'title' | 'text' | 'image', value: string) {

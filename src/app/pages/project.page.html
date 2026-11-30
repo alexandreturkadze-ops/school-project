@@ -16,6 +16,14 @@
           <div style="--k:var(--c4)"><app-icon name="flag" [size]="20" /><strong [countUp]="stats().nats.length"></strong><span>ეროვნება</span></div>
         </div>
         <button class="cta" (click)="scrollTo('s1')">დაიწყე დათვალიერება <app-icon name="down" [size]="18" /></button>
+      } @else if (p.kind === 'migration') {
+        <div class="hero-stats">
+          <div style="--k:var(--c3)"><app-icon name="users" [size]="20" /><strong>{{ surveyTotal() }}</strong><span>გამოკითხული</span></div>
+          <div style="--k:var(--c4)"><app-icon name="layout" [size]="20" /><strong>{{ p.survey?.length ?? 0 }}</strong><span>კლასი</span></div>
+          <div style="--k:var(--c5)"><app-icon name="plane" [size]="20" /><strong>{{ surveyAbroad() }}%</strong><span>საზღვარგარეთ</span></div>
+          <div style="--k:var(--c2)"><app-icon name="layers" [size]="20" /><strong>8</strong><span>თემა</span></div>
+        </div>
+        <button class="cta" (click)="scrollTo('m1')">დაიწყე დათვალიერება <app-icon name="down" [size]="18" /></button>
       } @else if (p.sections.length) {
         <div class="hero-stats few">
           <div><app-icon name="layers" [size]="20" /><strong>{{ p.sections.length }}</strong><span>სექცია</span></div>
@@ -27,6 +35,8 @@
 
   @if (p.kind === 'demography') {
     <app-demography />
+  } @else if (p.kind === 'migration') {
+    <app-migration [project]="p" />
   }
 
   <!-- დამატებითი სექციები (ადმინ პანელიდან) -->

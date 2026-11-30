@@ -172,3 +172,12 @@
   .ov-grid, .quick-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .head-actions { width: 100%; }
 }
+
+// კვლევის ცხრილი
+.survey-edit { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 640px;
+  th { text-align: left; font-weight: 600; color: var(--muted); padding: 10px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .w-xs { width: 80px; } .w-sm { width: 90px; } }
+.add-row { margin-top: 10px; }
