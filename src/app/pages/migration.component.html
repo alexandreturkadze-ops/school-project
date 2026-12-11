@@ -127,7 +127,7 @@
       </div>
       <div class="card r-list">
         <img class="books" [src]="img()['books']" alt="" (error)="$any($event.target).remove()" />
-        <h3><app-icon name="clipboard" [size]="18" /> რას შევისწავლეთ</h3>
+        <h3><app-icon name="clipboard" [size]="18" /> რა შევისწავლეთ</h3>
         <ol>
           @for (q of questions(); track q; let i = $index) { <li><span>{{ i + 1 }}</span>{{ q }}</li> }
         </ol>

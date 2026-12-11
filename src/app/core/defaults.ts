@@ -166,6 +166,15 @@ export function migrate(raw: any): SiteState {
     if (!raw.projects.some((p: Project) => p.id === 'migration')) raw.projects = [...raw.projects, migrationProject()];
     raw = { ...raw, seeded: [...seeded, 'migration'] };
   }
+  // სკოლის სახელის გასწორება უკვე შენახულ ტექსტებში: „ანი-ცეტი“ → „ანი-Zet“
+  raw = {
+    ...raw,
+    projects: raw.projects.map((p: Project) => p.blocks ? {
+      ...p,
+      blocks: Object.fromEntries(Object.entries(p.blocks).map(([k, v]) => [k, String(v).replace(/ანი-ცეტი(?![ა-ჰ])/g, 'ანი-Zet')
+        .replace(/ანი-ცეტ/g, 'ანი-Zet-')])),
+    } : p),
+  };
   // ძველი აღწერა, როცა გვარები არ ჩანდა
   if (raw.texts?.s8?.desc?.includes('გვარები არ იწერება')) {
     raw = { ...raw, texts: { ...raw.texts, s8: d.texts['s8'] } };
