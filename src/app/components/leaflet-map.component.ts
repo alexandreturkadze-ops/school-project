@@ -30,6 +30,9 @@ export interface MapPoint {
     :host ::ng-deep .pp b{display:block;font-size:.9rem;line-height:1.35}
     :host ::ng-deep .pp small{display:block;color:#5B6680;margin-top:3px}
     :host ::ng-deep .leaflet-container{font-family:var(--f-body)}
+    :host ::ng-deep .map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.6)}
+    :host ::ng-deep .map.dark .leaflet-control-attribution{background:rgba(18,26,44,.8);color:#94A0BA}
+    :host ::ng-deep .map.dark .leaflet-control-attribution a{color:#9AB4FF}
   `],
 })
 export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy {
@@ -76,15 +79,18 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     new ResizeObserver(() => this.map?.invalidateSize()).observe(this.host.nativeElement);
   }
 
-  /** ღია ან მუქი რუკა საიტის ფონის მიხედვით */
+  /**
+   * რუკის სურათები: OpenStreetMap (უფასო, API გასაღების გარეშე, საკმარისია წარწერა „© OpenStreetMap“).
+   * მუქ ფონზე სურათები CSS ფილტრით მუქდება.
+   */
   setTiles() {
     if (!this.map) return;
     this.dark = this.store.dark();
-    this.tiles?.remove();
-    const style = this.dark ? 'dark_all' : 'rastertiles/voyager';
-    this.tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, {
-      subdomains: 'abcd', maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    this.host.nativeElement.classList.toggle('dark', this.dark);
+    if (this.tiles) return;
+    this.tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(this.map);
   }
 
