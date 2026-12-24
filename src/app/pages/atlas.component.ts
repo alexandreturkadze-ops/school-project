@@ -1,4 +1,5 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DecimalPipe } from '@angular/common';
 import { ChartConfiguration as CC } from 'chart.js';
 import { StoreService } from '../core/store.service';
@@ -43,6 +44,16 @@ export class AtlasComponent {
   }
   only(id: string) { this.shown.set(new Set([id])); }
   showAll() { this.shown.set(new Set(ATLAS.map(t => t.id))); }
+
+  // ---------- ინტერაქტიული რუკა ან ორიგინალი Google My Maps ----------
+  private sanitizer = inject(DomSanitizer);
+  readonly views = signal<Record<string, 'live' | 'google'>>({});
+  viewOf(id: string) { return this.views()[id] ?? 'live'; }
+  setView(id: string, v: 'live' | 'google') { this.views.set({ ...this.views(), [id]: v }); }
+  /** Google My Maps-ის ჩასმა უფასოა და API გასაღებს არ საჭიროებს */
+  private embeds = new Map<string, SafeResourceUrl>(ATLAS.map(t => [t.id,
+    this.sanitizer.bypassSecurityTrustResourceUrl(t.mapUrl.replace('/maps/d/viewer?', '/maps/d/embed?') + '&ehbc=2E312F')]));
+  embed(t: AtlasTheme) { return this.embeds.get(t.id)!; }
 
   // ---------- თითოეული თემა ----------
   readonly sel = signal<Record<string, number>>({});

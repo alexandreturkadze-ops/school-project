@@ -66,8 +66,18 @@
         </div>
       </div>
 
+      <div class="view-switch" role="group" aria-label="რუკის ტიპი">
+        <button [class.on]="viewOf(t.id) === 'live'" (click)="setView(t.id, 'live')"><app-icon name="map" [size]="15" /> ინტერაქტიული რუკა</button>
+        <button [class.on]="viewOf(t.id) === 'google'" (click)="setView(t.id, 'google')"><app-icon name="pin" [size]="15" /> ჩვენი Google რუკა</button>
+      </div>
       <div class="map-split">
-        <div class="card map-card"><app-leaflet-map [points]="points(t.id)" [height]="460" [world]="isWorld(t)" [selected]="selOf(t.id)" (pick)="select(t.id, $event)" [label]="t.title" /></div>
+        <div class="card map-card">
+          @if (viewOf(t.id) === 'google') {
+            <iframe class="gmap" [src]="embed(t)" [title]="t.title + ': Google My Maps'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          } @else {
+            <app-leaflet-map [points]="points(t.id)" [height]="460" [world]="isWorld(t)" [selected]="selOf(t.id)" (pick)="select(t.id, $event)" [label]="t.title" />
+          }
+        </div>
         <ol class="card place-list">
           @for (p of t.places; track p.n; let i = $index) {
             <li><button [class.on]="selOf(t.id) === i" (click)="select(t.id, i)">
