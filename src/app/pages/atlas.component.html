@@ -32,8 +32,8 @@
           </button>
         }
       </div>
-      <div class="bm-map"><app-leaflet-map [points]="allPoints()" [height]="520" [world]="true" label="ყველა ადგილის რუკა" /></div>
-      <p class="note"><app-icon name="info" [size]="14" /> დააჭირე ფერს, რომ თემა დამალო ან გამოაჩინო. ორჯერ დაჭერით მხოლოდ ის ერთი დარჩება.</p>
+      <div class="bm-map"><app-leaflet-map [points]="allPoints()" [height]="520" [world]="true" [focusZoom]="13" label="ყველა ადგილის რუკა" /></div>
+      <p class="note"><app-icon name="info" [size]="14" /> ახლო-ახლო ადგილები ერთ წრედაა გაერთიანებული: დააჭირე წრეს და რუკა ახლოს მივა. ფერზე დაჭერით თემა იმალება ან ჩნდება.</p>
     </div>
 
     <div class="theme-grid mt">
@@ -75,7 +75,7 @@
           @if (viewOf(t.id) === 'google') {
             <iframe class="gmap" [src]="embed(t)" [title]="t.title + ': Google My Maps'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           } @else {
-            <app-leaflet-map [points]="points(t.id)" [height]="460" [world]="isWorld(t)" [selected]="selOf(t.id)" (pick)="select(t.id, $event)" [label]="t.title" />
+            <app-leaflet-map [points]="points(t.id)" [height]="460" [world]="isWorld(t)" [selected]="selOf(t.id)" (pick)="select(t.id, $event)" [focusZoom]="t.id === 'export' ? 9 : 15" [label]="t.title" />
           }
         </div>
         <ol class="card place-list">
