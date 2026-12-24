@@ -189,7 +189,7 @@
             @for (p of store.projects(); track p.id; let i = $index; let last = $last) {
               <div class="proj">
                 <span class="proj-color" [style.background]="p.accent"></span>
-                <div class="proj-text"><small>{{ p.eyebrow }}</small><b>{{ p.title }}</b><span>{{ p.kind === 'demography' ? 'სტატისტიკა + ' : p.kind === 'migration' ? 'კვლევა + ' : '' }}{{ p.sections.length }} სექცია</span></div>
+                <div class="proj-text"><small>{{ p.eyebrow }}</small><b>{{ p.title }}</b><span>{{ p.kind === 'demography' ? 'სტატისტიკა + ' : p.kind === 'migration' ? 'კვლევა + ' : p.kind === 'atlas' ? '8 რუკა + ' : '' }}{{ p.sections.length }} სექცია</span></div>
                 <div class="proj-tools">
                   <button class="btn sm icon" [disabled]="i === 0" (click)="store.moveProject(p.id, -1)" aria-label="ზემოთ"><app-icon name="chevron-up" [size]="15" /></button>
                   <button class="btn sm icon" [disabled]="last" (click)="store.moveProject(p.id, 1)" aria-label="ქვემოთ"><app-icon name="chevron-down" [size]="15" /></button>

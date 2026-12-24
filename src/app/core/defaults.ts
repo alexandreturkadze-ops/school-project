@@ -1,5 +1,6 @@
 import { STUDENTS, Student } from '../data/students';
 import { SurveyRow, migrationProject } from './migration';
+import { atlasProject } from './atlas';
 
 export interface StatPair { label: string; value: string; }
 export interface CustomSection {
@@ -11,7 +12,7 @@ export interface CustomSection {
 }
 export interface Project {
   id: string;
-  kind: 'demography' | 'custom' | 'migration';
+  kind: 'demography' | 'custom' | 'migration' | 'atlas';
   title: string;
   eyebrow: string;
   subtitle: string;
@@ -129,7 +130,7 @@ export function defaultState(): SiteState {
     brandColor: '#E8384F',
     adminCodeHash: DEFAULT_ADMIN_HASH,
     hidden: [],
-    seeded: ['migration'],
+    seeded: ['migration', 'atlas'],
     texts: structuredClone(DEFAULT_TEXTS),
     photos: { ...DEFAULT_PHOTOS },
     heroSlides: ['tbilisi', 'vake', 'svaneti', 'kakheti', 'samegrelo'].map(k => DEFAULT_PHOTOS[k]),
@@ -143,6 +144,7 @@ export function defaultState(): SiteState {
         hero: '', accent: '#E8384F', sections: [],
       },
       migrationProject(),
+      atlasProject(),
     ],
   };
 }
@@ -165,6 +167,11 @@ export function migrate(raw: any): SiteState {
   if (!seeded.includes('migration')) {
     if (!raw.projects.some((p: Project) => p.id === 'migration')) raw.projects = [...raw.projects, migrationProject()];
     raw = { ...raw, seeded: [...seeded, 'migration'] };
+  }
+  // „ჩვენი რუკები“ ძველ მონაცემებს ერთხელ ემატება
+  if (!(raw.seeded ?? []).includes('atlas')) {
+    if (!raw.projects.some((p: Project) => p.id === 'atlas')) raw.projects = [...raw.projects, atlasProject()];
+    raw = { ...raw, seeded: [...(raw.seeded ?? []), 'atlas'] };
   }
   // სკოლის სახელის გასწორება უკვე შენახულ ტექსტებში: „ანი-ცეტი“ → „ანი-Zet“
   raw = {

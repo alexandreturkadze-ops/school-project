@@ -1,0 +1,160 @@
+<!-- თემების ნავიგაცია -->
+<nav class="subnav" aria-label="რუკები">
+  <div class="subnav-inner">
+    <div class="chips">
+      <button id="nav-overview" [class.on]="active() === 'overview'" style="--sc:#4C6EF5" (click)="go('overview')"><b><app-icon name="globe" [size]="14" /></b>ყველა რუკა</button>
+      @for (t of themes; track t.id; let i = $index) {
+        <button [id]="'nav-a-' + t.id" [class.on]="active() === 'a-' + t.id" [style.--sc]="t.color" (click)="go('a-' + t.id)"><b>{{ i + 1 }}</b>{{ short[t.id] }}</button>
+      }
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ყველა ადგილი ერთ რუკაზე -->
+  <section class="section" id="overview">
+    <div class="kpis">
+      <div class="kpi-tile" style="--k:#4C6EF5"><app-icon name="pin" [size]="20" /><b [countUp]="total"></b><span>ადგილი რუკებზე</span></div>
+      <div class="kpi-tile" style="--k:#7950F2"><app-icon name="map" [size]="20" /><b>{{ themes.length }}</b><span>თემატური რუკა</span></div>
+      <div class="kpi-tile" style="--k:#E8384F"><app-icon name="flag" [size]="20" /><b [countUp]="inGe"></b><span>ადგილი საქართველოში</span></div>
+      <div class="kpi-tile" style="--k:#12B886"><app-icon name="globe" [size]="20" /><b [countUp]="total - inGe"></b><span>ადგილი მსოფლიოში</span></div>
+    </div>
+
+    <div class="card big-map mt">
+      <div class="bm-head">
+        <h3><app-icon name="map" [size]="18" /> ყველა ადგილი ერთ რუკაზე</h3>
+        <button class="link-btn" (click)="showAll()"><app-icon name="eye" [size]="15" /> ყველას ჩვენება</button>
+      </div>
+      <div class="legend" role="group" aria-label="რომელი რუკები გამოჩნდეს">
+        @for (t of themes; track t.id) {
+          <button [class.off]="!shown().has(t.id)" [style.--c]="t.color" (click)="toggle(t.id)" (dblclick)="only(t.id)" [attr.aria-pressed]="shown().has(t.id)">
+            <i></i>{{ short[t.id] }} <small>{{ t.places.length }}</small>
+          </button>
+        }
+      </div>
+      <div class="bm-map"><app-leaflet-map [points]="allPoints()" [height]="520" [world]="true" label="ყველა ადგილის რუკა" /></div>
+      <p class="note"><app-icon name="info" [size]="14" /> დააჭირე ფერს, რომ თემა დამალო ან გამოაჩინო. ორჯერ დაჭერით მხოლოდ ის ერთი დარჩება.</p>
+    </div>
+
+    <div class="theme-grid mt">
+      @for (t of themes; track t.id; let i = $index) {
+        <button class="theme-tile" [style.--c]="t.color" (click)="go('a-' + t.id)">
+          <app-photo [src]="t.places[0].img" [alt]="t.title" [fallback]="t.color" />
+          <span class="tt-body">
+            <span class="tt-icon"><app-icon [name]="t.icon" [size]="18" /></span>
+            <small>რუკა {{ i + 1 }} · {{ t.places.length }} ადგილი</small>
+            <b>{{ t.title }}</b>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- თითოეული რუკა -->
+  @for (t of themes; track t.id; let ti = $index) {
+    <section class="section" [id]="'a-' + t.id" [style.--sc]="t.color" reveal>
+      <div class="sec-head">
+        <span class="num">{{ (ti + 1).toString().padStart(2, '0') }}</span>
+        <div>
+          <h2>{{ t.title }}</h2>
+          <p>{{ t.intro }}</p>
+          <div class="meta">
+            <span><app-icon name="pin" [size]="14" /> {{ t.places.length }} ადგილი</span>
+            @if (isWorld(t)) { <span><app-icon name="flag" [size]="14" /> {{ geoCount(t) }} საქართველოში · {{ t.places.length - geoCount(t) }} მსოფლიოში</span> }
+            <a [href]="t.mapUrl" target="_blank" rel="noopener"><app-icon name="external" [size]="14" /> Google-ის რუკაზე ნახვა</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-split">
+        <div class="card map-card"><app-leaflet-map [points]="points(t.id)" [height]="460" [world]="isWorld(t)" [selected]="selOf(t.id)" (pick)="select(t.id, $event)" [label]="t.title" /></div>
+        <ol class="card place-list">
+          @for (p of t.places; track p.n; let i = $index) {
+            <li><button [class.on]="selOf(t.id) === i" (click)="select(t.id, i)">
+              <span class="pl-n">{{ i + 1 }}</span>
+              <span class="pl-text"><b>{{ p.n }}</b>@if (p.facts[0]) { <small>{{ p.facts[0][1] }}</small> }</span>
+              @if (t.id === 'high') { <em>{{ p.num }} მ</em> }
+              @if (t.id === 'uni') { <em>{{ p.num | number }}</em> }
+            </button></li>
+          }
+        </ol>
+      </div>
+
+      <!-- თემის დამატებითი ინფორმაცია -->
+      @switch (t.id) {
+        @case ('high') {
+          <div class="grid g-2 mt">
+            <div class="card"><h3><app-icon name="mountain" [size]="18" /> სიმაღლე ზღვის დონიდან (მ)</h3><app-chart [config]="cAltitude()" [height]="340" label="სიმაღლე" />
+              <p class="note">დიაგრამა 2000 მეტრიდან იწყება, რომ სოფლებს შორის სხვაობა უკეთ ჩანდეს.</p></div>
+            <div class="card"><h3><app-icon name="users" [size]="18" /> მოსახლეობა</h3><app-chart [config]="cPopulation()" [height]="340" label="მოსახლეობა" />
+              <p class="note">ბოჭორნაში მხოლოდ 1 ადამიანი ცხოვრობს, თუმცა ის ევროპის ყველაზე მაღალი მუდმივი დასახლებაა.</p></div>
+          </div>
+        }
+        @case ('uni') {
+          <div class="grid g-3-2 mt">
+            <div class="card"><h3><app-icon name="users" [size]="18" /> სტუდენტების რაოდენობა</h3>
+              <div class="mini-legend"><span><i style="background:#4C6EF5"></i>სახელმწიფო</span><span><i style="background:#F59F00"></i>კერძო</span></div>
+              <app-chart [config]="cStudents()" [height]="480" label="სტუდენტები" /></div>
+            <div class="stack">
+              <div class="card">
+                <h3><app-icon name="pie" [size]="18" /> სახელმწიფო და კერძო</h3>
+                <div class="donut-center"><app-chart [config]="cUniDonut()" [height]="220" label="სახელმწიფო და კერძო" /><div class="dc-label"><b>{{ uniStats.total | number }}</b><span>სტუდენტი</span></div></div>
+                <div class="pair">
+                  <div style="--c:#4C6EF5"><b>{{ uniStats.state }}</b><span>სახელმწიფო · {{ uniStats.stateStudents | number }} სტ.</span></div>
+                  <div style="--c:#F59F00"><b>{{ uniStats.priv }}</b><span>კერძო · {{ uniStats.privStudents | number }} სტ.</span></div>
+                </div>
+              </div>
+              <div class="card"><h3><app-icon name="building" [size]="18" /> ქალაქები</h3>
+                <div class="tags">@for (c of uniStats.cities; track c[0]) { <span>{{ c[0] }} <b>{{ c[1] }}</b></span> }</div></div>
+            </div>
+          </div>
+        }
+        @case ('ancient') {
+          <div class="card mt"><h3><app-icon name="calendar" [size]="18" /> რამდენი ხნისაა? (დაახლოებით, წელი ჩვენს წელთაღრიცხვამდე)</h3>
+            <app-chart [config]="cAncient()" [height]="360" label="ქალაქების ასაკი" />
+            <p class="note">ზოგი თარიღი მიახლოებითია (მაგ. „ძვ. წ. V ათასწლეული“), ამიტომ დიაგრამაზე შუა მნიშვნელობაა.</p></div>
+        }
+        @case ('caves') {
+          <div class="grid g-2 mt">
+            <div class="card"><h3><app-icon name="layers" [size]="18" /> ტიპი</h3>
+              <div class="bars">@for (c of caveStats.cat; track c[0]) { <div><span>{{ c[0] }}</span><i class="bar-i"><i [style.width.%]="c[1] / t.places.length * 100"></i></i><b>{{ c[1] }}</b></div> }</div></div>
+            <div class="card"><h3><app-icon name="pin" [size]="18" /> მუნიციპალიტეტები</h3>
+              <div class="bars">@for (c of caveStats.mun; track c[0]) { <div><span>{{ c[0] }}</span><i class="bar-i"><i [style.width.%]="c[1] / caveStats.mun[0][1] * 100"></i></i><b>{{ c[1] }}</b></div> }</div></div>
+          </div>
+        }
+      }
+
+      <!-- ბარათები -->
+      <div class="cards mt">
+        @for (p of t.places; track p.n; let i = $index) {
+          <article class="pcard" [id]="'card-' + t.id + '-' + i" [class.on]="selOf(t.id) === i">
+            <button class="pc-img" (click)="select(t.id, i)" [attr.aria-label]="p.n + ': რუკაზე ჩვენება'">
+              @if (p.img) { <app-photo class="zoom" [src]="p.img" [alt]="p.n" [fallback]="t.color" /> }
+              @else { <span class="pc-ph" [style.background]="t.color"><app-icon [name]="t.icon" [size]="34" [stroke]="1.5" /><b>{{ initial(p.n) }}</b></span> }
+              <span class="pc-n">{{ i + 1 }}</span>
+            </button>
+            <div class="pc-body">
+              <h3>{{ p.n }}</h3>
+              @if (p.facts.length) {
+                <dl>
+                  @for (f of p.facts; track f[0]) {
+                    <div><dt>{{ f[0] }}</dt>
+                      @if (f[0] === 'პროდუქცია') { <dd class="tagline">@for (x of splitList(f[1]); track x) { <span>{{ x }}</span> }</dd> }
+                      @else { <dd>{{ f[1] }}</dd> }
+                    </div>
+                  }
+                  @if (t.id === 'high') { <div><dt>სიმაღლე</dt><dd>{{ p.num }} მ · {{ p.num2 }} მცხოვრები</dd></div> }
+                  @if (t.id === 'uni') { <div><dt>სტუდენტი</dt><dd>{{ p.num | number }}</dd></div> }
+                </dl>
+              }
+              @if (p.desc) { <p>{{ p.desc }}</p> }
+              <button class="pc-map" (click)="select(t.id, i); go('a-' + t.id)"><app-icon name="pin" [size]="14" /> რუკაზე ნახვა</button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <p class="credits"><app-icon name="image" [size]="14" /> ფოტოები: Wikipedia / Wikimedia Commons. რუკა: © OpenStreetMap, © CARTO. მონაცემები: მოსწავლეების Google My Maps რუკები.</p>
+</main>

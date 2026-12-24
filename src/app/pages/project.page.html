@@ -16,6 +16,14 @@
           <div style="--k:var(--c4)"><app-icon name="flag" [size]="20" /><strong [countUp]="stats().nats.length"></strong><span>ეროვნება</span></div>
         </div>
         <button class="cta" (click)="scrollTo('s1')">დაიწყე დათვალიერება <app-icon name="down" [size]="18" /></button>
+      } @else if (p.kind === 'atlas') {
+        <div class="hero-stats">
+          <div style="--k:var(--c4)"><app-icon name="pin" [size]="20" /><strong [countUp]="atlasTotal"></strong><span>ადგილი</span></div>
+          <div style="--k:var(--c5)"><app-icon name="map" [size]="20" /><strong>{{ atlasMaps }}</strong><span>რუკა</span></div>
+          <div style="--k:var(--c1)"><app-icon name="flag" [size]="20" /><strong>{{ atlasGe }}</strong><span>საქართველოში</span></div>
+          <div style="--k:var(--c3)"><app-icon name="globe" [size]="20" /><strong>{{ atlasTotal - atlasGe }}</strong><span>მსოფლიოში</span></div>
+        </div>
+        <button class="cta" (click)="scrollTo('overview')">რუკების ნახვა <app-icon name="down" [size]="18" /></button>
       } @else if (p.kind === 'migration') {
         <div class="hero-stats">
           <div style="--k:var(--c3)"><app-icon name="users" [size]="20" /><strong>{{ surveyTotal() }}</strong><span>გამოკითხული</span></div>
@@ -37,6 +45,8 @@
     <app-demography />
   } @else if (p.kind === 'migration') {
     <app-migration [project]="p" />
+  } @else if (p.kind === 'atlas') {
+    <app-atlas />
   }
 
   <!-- დამატებითი სექციები (ადმინ პანელიდან) -->

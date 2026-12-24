@@ -12,11 +12,13 @@ import { RevealDirective } from '../components/reveal.directive';
 import { DemographyComponent } from './demography.component';
 import { FooterComponent } from '../layout/footer.component';
 import { MigrationComponent } from './migration.component';
+import { AtlasComponent } from './atlas.component';
+import { ATLAS, inGeorgia } from '../core/atlas';
 
 /** პროექტის გვერდი: საკუთარი ზედა ნაწილით (სათაური, ტექსტი, ფოტო) და სექციებით */
 @Component({
   selector: 'app-project-page',
-  imports: [RouterLink, PhotoComponent, HeroSliderComponent, IconComponent, CountUpDirective, RevealDirective, DemographyComponent, MigrationComponent, FooterComponent],
+  imports: [RouterLink, PhotoComponent, HeroSliderComponent, IconComponent, CountUpDirective, RevealDirective, DemographyComponent, MigrationComponent, AtlasComponent, FooterComponent],
   templateUrl: './project.page.html',
   styleUrl: './project.page.scss',
 })
@@ -47,6 +49,10 @@ export class ProjectPage {
     const s = this.project()?.survey ?? [], t = this.surveyTotal();
     return t ? Math.round((s.reduce((a, r) => a + r.back + r.stay, 0) / t) * 100) : 0;
   });
+
+  readonly atlasTotal = ATLAS.reduce((a, t) => a + t.places.length, 0);
+  readonly atlasMaps = ATLAS.length;
+  readonly atlasGe = ATLAS.reduce((a, t) => a + t.places.filter(inGeorgia).length, 0);
 
   scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
 }
