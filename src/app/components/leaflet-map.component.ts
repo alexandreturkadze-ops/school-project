@@ -82,7 +82,11 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   private async init() {
-    this.map = L.map(this.host.nativeElement, { scrollWheelZoom: false, zoomControl: true, worldCopyJump: true, attributionControl: true });
+    // მაუსის ბორბლით გადიდება/დაპატარავება (რბილად, ნაბიჯ-ნაბიჯ)
+    this.map = L.map(this.host.nativeElement, {
+      scrollWheelZoom: true, wheelPxPerZoomLevel: 90, wheelDebounceTime: 30, zoomSnap: 0.5, zoomDelta: 0.5,
+      zoomControl: true, worldCopyJump: true, attributionControl: true,
+    });
     this.setTiles();
     this.layer = await makeClusterGroup();
     this.layer.addTo(this.map);
